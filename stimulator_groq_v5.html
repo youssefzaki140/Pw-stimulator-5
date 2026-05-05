@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PW Simulator — Pharma Water (Groq)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050c14;
+    --card: #0b1622;
+    --card2: #0d1c2e;
+    --border: #1a2d42;
+    --border2: #233d57;
+    --text: #dde6f0;
+    --muted: #556b82;
+    --dim: #8aa4be;
+    --blue: #0ea5e9;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --orange: #fb923c;
+    --red: #f87171;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --teal: #2dd4bf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  .container { max-width: 700px; margin: 0 auto; padding: 16px 14px 60px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+  .card-inner {
+    background: #060e18;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    background: linear-gradient(135deg, #0369a1, #4f46e5);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    width: 100%;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+  .btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--border2); color: var(--dim); }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn, .btn-row .btn-ghost { flex: 1; }
+
+  /* LABELS */
+  .section-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* GRIDS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+
+  /* DOMAIN CARDS */
+  .dom-card {
+    background: #070f1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .dom-card:hover { border-color: var(--border2); background: #0a1524; }
+  .dom-card.active { background: #071d35; border-color: var(--blue); }
+  .dom-card .d-icon { font-size: 18px; margin-bottom: 5px; }
+  .dom-card .d-name { font-size: 11px; color: var(--dim); font-weight: 600; line-height: 1.4; }
+  .dom-card.active .d-name { color: var(--cyan); }
+
+  /* TYPE CARDS */
+  .type-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #070f1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 7px;
+  }
+  .type-card:hover { border-color: var(--border2); background: #0a1524; }
+  .type-card.active { background: #071d35; border-color: var(--blue); }
+  .type-card .t-icon { font-size: 22px; flex-shrink: 0; }
+  .type-card .t-name { font-size: 14px; font-weight: 700; }
+  .type-card .t-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .type-card.active .t-name { color: var(--cyan); }
+
+  /* PROCESS CARDS */
+  .proc-card {
+    background: #070f1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .proc-card:hover { border-color: var(--border2); }
+  .proc-card.active { background: #0e1f10; border-color: var(--green); }
+  .proc-card .p-icon { font-size: 16px; margin-bottom: 4px; }
+  .proc-card .p-name { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; }
+  .proc-card.active .p-name { color: var(--green); }
+
+  /* LEVEL CARDS */
+  .level-card {
+    background: #070f1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    transition: all 0.15s;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* TAG */
+  .tag {
+    display: inline-block;
+    border-radius: 5px;
+    padding: 2px 9px;
+    font-size: 9px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  /* HEADER BAR */
+  .header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .timer {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 1px;
+  }
+  .timer.warn { color: var(--orange); }
+
+  /* PARAMETERS PANEL */
+  .params-panel {
+    background: #04090f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .params-title {
+    font-size: 9px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .params-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .param-item {
+    background: #080f18;
+    border: 1px solid #182535;
+    border-radius: 7px;
+    padding: 7px 9px;
+  }
+  .param-key {
+    font-size: 8px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .param-val {
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+  }
+  .param-val.normal { color: var(--green); }
+  .param-val.warn { color: var(--yellow); }
+  .param-val.alarm { color: var(--red); }
+  .param-unit {
+    font-size: 8px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* SCENARIO BOX */
+  .scenario-box {
+    color: var(--dim);
+    font-size: 13.5px;
+    line-height: 2.1;
+    white-space: pre-wrap;
+    background: #04090f;
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+
+  /* THINKING LEVELS */
+  .think-levels {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .think-level {
+    background: #0a1320;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .think-level.active { border-color: var(--purple); color: var(--purple); background: #130d2a; }
+
+  /* TEXTAREA */
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    background: #04090f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    resize: vertical;
+    outline: none;
+    line-height: 1.9;
+    direction: rtl;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--border2); }
+
+  /* SCORE RING */
+  .score-header { display: flex; align-items: center; gap: 18px; }
+  .score-ring-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+  .score-ring-wrap svg { transform: rotate(-90deg); }
+  .score-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .score-num { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; }
+  .score-lbl { font-size: 7px; color: var(--muted); letter-spacing: 1.5px; font-family: 'Space Mono', monospace; }
+
+  /* POINTS */
+  .point-row { font-size: 13px; color: var(--dim); margin-bottom: 5px; line-height: 1.7; }
+
+  /* SPINNER */
+  .spinner { text-align: center; padding: 44px; }
+  .spin-icon { font-size: 30px; display: inline-block; animation: spin 1.2s linear infinite; margin-bottom: 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* HOME */
+  .title-grad {
+    font-size: 26px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #22d3ee, #0ea5e9, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .subtitle { color: var(--muted); font-size: 11px; letter-spacing: 1px; font-family: 'Space Mono', monospace; }
+  .stat-box {
+    display: inline-flex;
+    gap: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 22px;
+    margin-top: 14px;
+  }
+  .stat-val { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; }
+  .stat-lbl { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+  .divider { width: 1px; background: var(--border); }
+  .how-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .how-icon { font-size: 16px; flex-shrink: 0; }
+  .how-text { font-size: 12px; color: var(--dim); }
+
+  /* INSIGHT */
+  .insight-box { background: #0a0617; border: 1px solid #6366f130; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .model-box { color: #b8cce0; font-size: 13.5px; line-height: 2; white-space: pre-wrap; background: #04090f; border-radius: 10px; padding: 14px; border: 1px solid var(--border); }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* BACK ROW */
+  .back-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .back-row h2 { margin: 0; font-size: 17px; }
+
+  /* HINT */
+  .hint-btn { background: transparent; border: 1px dashed #253d57; color: var(--muted); border-radius: 7px; padding: 8px 14px; font-size: 11px; cursor: pointer; font-family: 'IBM Plex Sans Arabic', sans-serif; margin-top: 10px; }
+  .hint-box { background: #091827; border: 1px solid #1a3a57; border-radius: 8px; padding: 12px; margin-top: 8px; }
+  .hint-title { color: var(--cyan); font-size: 9px; margin-bottom: 7px; letter-spacing: 1.5px; font-family: 'Space Mono', monospace; }
+  .hint-item { color: var(--dim); font-size: 12px; margin-bottom: 4px; }
+
+  /* QUESTION BOX */
+  .q-box { background: #060e18; border: 1px solid #1a3a57; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .q-label { font-size: 11px; color: var(--cyan); font-weight: 700; margin-bottom: 7px; letter-spacing: 0.5px; }
+  .q-text { color: var(--text); font-size: 14px; line-height: 1.9; }
+
+  /* THINK PROMPT */
+  .think-prompt {
+    background: #0a0e18;
+    border: 1px solid #252d42;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .think-prompt-label { font-size: 9px; color: var(--purple); font-family: 'Space Mono', monospace; letter-spacing: 1.5px; margin-bottom: 6px; }
+  .think-prompt-items { font-size: 12px; color: var(--dim); line-height: 1.9; }
+
+  /* SEPARATOR */
+  .sep { height: 1px; background: var(--border); margin: 14px 0; }
+
+  /* badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #0a1624;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-left: 4px;
+    margin-bottom: 4px;
+  }
+  .badge.active-proc { border-color: var(--green); color: var(--green); background: #0a1e10; }
+</style>
+</head>
+<body>
+
+<!-- ══ API KEY SETUP ══ -->
+<div id="screen-apikey" class="screen">
+  <div class="container">
+    <div style="text-align:center; padding: 60px 0 32px;">
+      <div style="font-size:44px; margin-bottom:14px;">🔑</div>
+      <div class="title-grad">Groq API Key</div>
+      <div class="subtitle" style="margin-top:6px;">محتاج الـ key عشان يشتغل الـ AI (Groq — مجاني)</div>
+    </div>
+    <div class="card" style="border-color:#1a3a57;">
+      <span class="section-label">API Key</span>
+      <input id="apikey-input" type="password"
+        placeholder="gsk_..."
+        style="width:100%; background:#04090f; border:1px solid var(--border); border-radius:10px; padding:13px 14px; color:var(--text); font-size:13px; font-family:'Space Mono',monospace; outline:none; margin-bottom:10px; letter-spacing:1px; direction:ltr;"
+        oninput="document.getElementById('apikey-save-btn').disabled=this.value.trim().length<10"
+      />
+      <div style="font-size:11px; color:var(--muted); margin-bottom:14px; line-height:1.8;">
+        الـ key بيتحفظ في الـ browser فقط (localStorage) — مش بيتبعت لأي سيرفر غير Groq مباشرة.
+      </div>
+      <button class="btn" id="apikey-save-btn" onclick="saveApiKey()" disabled>
+        💾 حفظ والبدء
+      </button>
+    </div>
+    <div class="card" style="border-color:#1a2d42;">
+      <div class="section-label">كيف تحصل على الـ key؟ (مجاني)</div>
+      <div class="how-row"><span class="how-icon">1️⃣</span><span class="how-text">افتح <span style="color:var(--cyan); font-family:'Space Mono',monospace; font-size:11px;">console.groq.com</span></span></div>
+      <div class="how-row"><span class="how-icon">2️⃣</span><span class="how-text">سجل بـ Gmail — مجاني 100%</span></div>
+      <div class="how-row"><span class="how-icon">3️⃣</span><span class="how-text">روح لـ API Keys ← Create API key</span></div>
+      <div class="how-row"><span class="how-icon">4️⃣</span><span class="how-text">انسخ الـ key (بيبدأ بـ gsk_) والصقه فوق</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HOME ══ -->
+<div id="screen-home" class="screen active">
+  <div class="container">
+    <div style="text-align:center; padding: 40px 0 24px;">
+      <div style="font-size:44px; margin-bottom:12px;">💧</div>
+      <div class="title-grad">PW Simulator</div>
+      <div class="subtitle">Pharma Water Engineering · powered by Groq</div>
+      <div id="home-stats" style="display:none;">
+        <div class="stat-box">
+          <div style="text-align:center;">
+            <div class="stat-val" id="stat-attempts" style="color:var(--blue);">0</div>
+            <div class="stat-lbl">تحديات</div>
+          </div>
+          <div class="divider"></div>
+          <div style="text-align:center;">
+            <div class="stat-val" id="stat-avg" style="color:var(--green);">0</div>
+            <div class="stat-lbl">متوسط</div>
+          </div>
+          <div class="divider"></div>
+          <div style="text-align:center;">
+            <div class="stat-val" id="stat-best" style="color:var(--yellow);">—</div>
+            <div class="stat-lbl">أعلى نتيجة</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="goTo('config')" style="margin-bottom:10px; font-size:15px; padding:14px;">
+      🚀 ابدأ تحدي جديد
+    </button>
+    <button class="btn-ghost" onclick="goTo('apikey')" style="width:100%; margin-bottom:16px; font-size:12px; padding:9px;">
+      🔑 تغيير الـ API Key
+    </button>
+
+    <div class="card" style="border-color:#1a3a57;">
+      <div class="section-label">كيف يعمل المحاكي</div>
+      <div class="how-row"><span class="how-icon">⚙️</span><span class="how-text">اختار الوحدة — العملية — نوع التحدي — مستوى التفكير</span></div>
+      <div class="how-row"><span class="how-icon">📊</span><span class="how-text">هيظهرلك readings حقيقية للـ parameters الفيزيائية والكيميائية والميكروبيولوجية</span></div>
+      <div class="how-row"><span class="how-icon">🧠</span><span class="how-text">اكتب تحليلك الكامل — مفيش اختيارات، إنت بس اللي بتكتب</span></div>
+      <div class="how-row"><span class="how-icon">📈</span><span class="how-text">احصل على تقييم مفصّل مع الإجابة النموذجية وال engineering insight</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIG ══ -->
+<div id="screen-config" class="screen">
+  <div class="container">
+    <div class="back-row">
+      <button class="btn-ghost" onclick="goTo('home')" style="padding:7px 13px;">← رجوع</button>
+      <h2>إعداد التحدي</h2>
+    </div>
+
+    <!-- DOMAIN -->
+    <div class="card">
+      <span class="section-label">🏭 الوحدة / المجال</span>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:7px;" id="domain-grid"></div>
+    </div>
+
+    <!-- PROCESS -->
+    <div class="card">
+      <span class="section-label">⚡ العملية التشغيلية</span>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:7px;" id="process-grid"></div>
+    </div>
+
+    <!-- TYPE -->
+    <div class="card">
+      <span class="section-label">🎯 نوع التحدي</span>
+      <div id="type-grid"></div>
+    </div>
+
+    <!-- LEVEL -->
+    <div class="card">
+      <span class="section-label">🧠 مستوى التفكير</span>
+      <div style="display:grid; grid-template-columns: repeat(2,1fr); gap:7px;" id="level-grid"></div>
+    </div>
+
+    <button class="btn" id="start-btn" onclick="startChallenge()" disabled style="font-size:15px; padding:14px;">
+      اختار الوحدة والعملية ونوع التحدي أولاً
+    </button>
+  </div>
+</div>
+
+<!-- ══ CHALLENGE ══ -->
+<div id="screen-challenge" class="screen">
+  <div class="container">
+    <div class="header-bar">
+      <div id="ch-tags" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
+      <div class="timer" id="timer-display">00:00</div>
+    </div>
+
+    <div id="ch-content">
+      <div class="card spinner">
+        <div class="spin-icon">⚙️</div>
+        <div style="color:var(--cyan); font-size:13px;">جاري توليد التحدي...</div>
+      </div>
+    </div>
+
+    <div id="ch-answer-section" style="display:none;">
+      <div class="q-box" id="ch-question-box">
+        <div class="q-label">📌 المطلوب</div>
+        <div class="q-text" id="ch-question-text"></div>
+      </div>
+
+      <div id="think-guide-box" class="think-prompt" style="display:none;">
+        <div class="think-prompt-label">🧠 مستويات التفكير المطلوبة</div>
+        <div class="think-prompt-items" id="think-guide-text"></div>
+      </div>
+
+      <div id="hint-section"></div>
+
+      <div class="card">
+        <span class="section-label">إجابتك</span>
+        <textarea id="answer-textarea" placeholder="اكتب تحليلك هنا... اذكر السبب والتشخيص والخطوات والتحقق والاعتبارات القياسية"></textarea>
+        <div class="btn-row">
+          <button class="btn" id="submit-btn" onclick="submitAnswer()">✅ أرسل الإجابة</button>
+          <button class="btn-ghost" onclick="goTo('config')">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div id="screen-result" class="screen">
+  <div class="container">
+    <div class="card" id="result-header-card" style="margin-bottom:12px;">
+      <div class="score-header">
+        <div class="score-ring-wrap">
+          <svg width="88" height="88" viewBox="0 0 88 88">
+            <circle cx="44" cy="44" r="33" fill="none" stroke="#1a2d42" stroke-width="7"/>
+            <circle id="score-arc" cx="44" cy="44" r="33" fill="none" stroke="#34d399" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="0 207.3" style="transition: stroke-dasharray 1.2s ease;"/>
+          </svg>
+          <div class="score-center">
+            <span class="score-num" id="score-num">0</span>
+            <span class="score-lbl">SCORE</span>
+          </div>
+        </div>
+        <div>
+          <div id="result-grade" style="font-size:19px; font-weight:800; margin-bottom:3px;"></div>
+          <div id="result-time" style="font-size:11px; color:var(--muted); margin-bottom:6px;"></div>
+          <div id="result-tags" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="card" style="border-color:#34d39933;">
+        <div style="font-size:9px; color:var(--green); letter-spacing:1.5px; margin-bottom:9px; font-family:'Space Mono',monospace;">✅ صح</div>
+        <div id="correct-points"></div>
+      </div>
+      <div class="card" style="border-color:#f8717133;">
+        <div style="font-size:9px; color:var(--orange); letter-spacing:1.5px; margin-bottom:9px; font-family:'Space Mono',monospace;">⚠️ فاتك</div>
+        <div id="missed-points"></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:#1a3a57; margin-bottom:12px;">
+      <div style="font-size:9px; color:var(--cyan); letter-spacing:1.5px; margin-bottom:10px; font-family:'Space Mono',monospace;">📖 الإجابة النموذجية</div>
+      <div class="model-box" id="model-answer"></div>
+    </div>
+
+    <div class="insight-box" id="insight-box" style="display:none;">
+      <div style="font-size:9px; color:var(--purple); letter-spacing:1.5px; margin-bottom:7px; font-family:'Space Mono',monospace;">🧠 Engineering Insight</div>
+      <div id="insight-text" style="color:var(--dim); font-size:13px; line-height:2;"></div>
+    </div>
+
+    <div class="card" id="next-box" style="background:#050e08; border-color:#34d39920; display:none; margin-bottom:12px;">
+      <div style="font-size:9px; color:var(--green); letter-spacing:1.5px; margin-bottom:7px; font-family:'Space Mono',monospace;">🚀 للتعمق أكثر</div>
+      <div id="next-text" style="color:var(--dim); font-size:12px; line-height:2;"></div>
+    </div>
+
+    <div class="btn-row" style="margin-top:6px; margin-bottom:32px;">
+      <button class="btn" onclick="goTo('config')">🎯 تحدي جديد</button>
+      <button class="btn-ghost" onclick="repeatChallenge()">🔄 نفس الإعدادات</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+
+const DOMAINS = [
+  { id:"ro",       label:"Reverse Osmosis",       icon:"💧", short:"RO" },
+  { id:"double_ro",label:"Double Pass RO",         icon:"💧💧", short:"2-RO" },
+  { id:"uf",       label:"Ultrafiltration",        icon:"🔬", short:"UF" },
+  { id:"mmf",      label:"Multi Media Filter",     icon:"🪨", short:"MMF" },
+  { id:"acf",      label:"Active Carbon Filter",   icon:"🖤", short:"ACF" },
+  { id:"softener", label:"Softener / Ion Ex.",     icon:"⚗️", short:"Softener" },
+  { id:"duplex",   label:"Duplex Softener",        icon:"⚗️⚗️", short:"Duplex" },
+  { id:"mf",       label:"Cartridge Filter",       icon:"🪣", short:"CF" },
+  { id:"uv",       label:"UV Disinfection",        icon:"☀️", short:"UV" },
+  { id:"ozone",    label:"Ozone System",           icon:"🌀", short:"O₃" },
+  { id:"hx",       label:"Heat Exchanger",         icon:"🌡️", short:"HX" },
+  { id:"tank",     label:"Storage Tanks",          icon:"🏗️", short:"Tank" },
+  { id:"dist",     label:"Distribution Loop",      icon:"🔄", short:"Loop" },
+  { id:"plc",      label:"PLC / Sensors / SCADA",  icon:"🖥️", short:"Control" },
+  { id:"pwg",      label:"PW Generation (Full)",   icon:"🏭", short:"PWG" },
+  { id:"swro",     label:"Seawater RO",            icon:"🌊", short:"SWRO" },
+  { id:"chlorine", label:"Chlorine Dosing",        icon:"🧴", short:"Cl₂" },
+  { id:"smbs",     label:"SMBS Dosing",            icon:"🧪", short:"SMBS" },
+  { id:"naoh",     label:"NaOH Dosing",            icon:"⚡", short:"NaOH" },
+];
+
+const PROCESSES = [
+  { id:"production",     label:"Production",      icon:"▶️" },
+  { id:"recirculation",  label:"Recirculation",   icon:"🔁" },
+  { id:"sanitization",   label:"Sanitization",    icon:"🔥" },
+  { id:"cip",            label:"CIP",             icon:"🧪" },
+  { id:"passivation",    label:"Passivation",     icon:"🛡️" },
+  { id:"startup",        label:"Startup / Comm.", icon:"🔌" },
+];
+
+const TYPES = [
+  { id:"scenario", label:"سيناريو تشغيلي",  desc:"alarm / deviation / مشكلة حقيقية أثناء التشغيل",    icon:"⚠️" },
+  { id:"design",   label:"حسبة تصميمية",    desc:"sizing / hydraulics / equipment selection / validation", icon:"📐" },
+  { id:"pid",      label:"P&ID Review",     desc:"رسمة فيها أخطاء هندسية — اكتشفها",                   icon:"🗺️" },
+  { id:"risk",     label:"Risk / FMEA",     desc:"تقييم مخاطر عملية أو تصميم — أوجد الثغرات",          icon:"⚡" },
+];
+
+const LEVELS = [
+  {
+    id:"easy",
+    label:"سهل",
+    color:"#34d399",
+    desc:"تعرّف المعلومة والمصطلحات",
+    bloom: ["L1 · Recall", "L2 · Understand"],
+    bloomDesc: "عرّف المصطلحات، اشرح العلاقة بين السبب والنتيجة",
+    scenarioDepth: "سيناريو واضح، مشكلة واحدة، readings صريحة تدل على المشكلة مباشرة",
+    evalCriteria: "يُقيَّم على الفهم الأساسي والتعريفات الصحيحة، لا يُشترط تحليل معمّق",
+  },
+  {
+    id:"mid",
+    label:"متوسط",
+    color:"#fbbf24",
+    desc:"طبّق الخطوات على الموقف",
+    bloom: ["L3 · Apply"],
+    bloomDesc: "طبّق الخطوات الإجرائية على الموقف خطوة بخطوة",
+    scenarioDepth: "سيناريو واقعي، readings مختلطة، يحتاج تطبيق معرفة إجرائية",
+    evalCriteria: "يُقيَّم على صحة الخطوات وترتيبها ومنطق التطبيق العملي",
+  },
+  {
+    id:"hard",
+    label:"صعب",
+    color:"#fb923c",
+    desc:"شخّص السبب وقيّم البدائل",
+    bloom: ["L4 · Analyse", "L5 · Evaluate"],
+    bloomDesc: "شخّص السبب الجذري من الـ readings، قيّم 2-3 بدائل واختار الأفضل مع تبرير",
+    scenarioDepth: "سيناريو معقد، أسباب متعددة محتملة، readings متضاربة تتطلب تحليل دقيق",
+    evalCriteria: "يُقيَّم على عمق التشخيص، استبعاد الأسباب البديلة، وجودة التبرير الهندسي",
+  },
+  {
+    id:"expert",
+    label:"خبير",
+    color:"#a78bfa",
+    desc:"صمّم حلاً وربطه بالـ GMP",
+    bloom: ["L6 · Create"],
+    bloomDesc: "شخّص وقيّم وصمّم الحل — ضع critical parameters، معايير قبول، واربط بـ GMP / regulatory",
+    scenarioDepth: "سيناريو متشعب، يربط بين وحدات متعددة، يشمل اعتبارات validation و GMP compliance",
+    evalCriteria: "يُقيَّم على الشمولية، الدقة الرقابية، جودة الحل المقترح والـ risk awareness",
+  },
+];
+
+// ── PARAMETER TEMPLATES ──────────────────────────────────────────────────
+const PARAM_CONTEXT = `
+جودة المياه الداخلة والخارجة لكل وحدة (Feed Quality → Product Quality):
+
+MMF (Multi Media Filter):
+  Feed:    Turbidity 5-15 NTU | SDI 10-20 | TSS 10-30 mg/L | Chlorine 0.5-1 mg/L | pH 7-8
+  Product: Turbidity <1 NTU | SDI <5 | TSS <1 mg/L
+  Monitor: ΔP (normal <0.5 bar, alarm >1 bar) | Backwash frequency | Effluent turbidity
+
+ACF (Active Carbon Filter):
+  Feed:    Residual Chlorine 0.3-1 mg/L | Chloramines | TOC 2-5 mg/L | pH 6.5-8
+  Product: Chlorine <0.1 mg/L | ORP <200 mV | Dechlorination verified
+  Monitor: EBCT (min) | Outlet chlorine | Pressure drop | Backwash turbidity
+
+Softener / Duplex:
+  Feed:    Total Hardness 150-400 mg/L as CaCO₃ | Ca²⁺ 80-150 mg/L | Mg²⁺ 20-50 mg/L | pH 7-8
+  Product: Hardness <5 mg/L (soft) | Na⁺ exchange complete
+  Monitor: Hardness leakage (alarm >5 mg/L) | Resin exhaustion (BV) | Brine level | Regeneration status
+
+RO (Single Pass):
+  Feed:    Conductivity 400-800 µS/cm | SDI <5 | Chlorine <0.1 mg/L | pH 7-8 | LSI <0 | Hardness <5
+  Product: Conductivity <10 µS/cm | Salt Rejection >97% | Recovery 70-80%
+  Monitor: Feed pressure (10-15 bar) | ΔP across elements | Permeate flow | Concentrate conductivity | Antiscalant dose
+
+Double Pass RO:
+  1st Pass Feed: Conductivity 400-800 µS/cm | pH 7-8
+  1st Pass Product: Conductivity 10-30 µS/cm | Recovery 70-75%
+  Interstage: pH adjustment to 8.5 (NaOH dosing) | CO₂ removal
+  2nd Pass Feed: Conductivity 10-30 µS/cm | pH 8.5
+  2nd Pass Product: Conductivity <2 µS/cm | Salt Rejection >99% | Recovery 85-90%
+  Monitor: Interstage pressure | NaOH dose rate | 2nd pass permeate conductivity
+
+UF:
+  Feed:    Turbidity <1 NTU | SDI <5 | Bacteria present | Colloids
+  Product: SDI <3 | Bacteria removal >4 log | Particles >0.01µm removed
+  Monitor: TMP (normal 0.1-0.3 bar, alarm >0.5 bar) | Flux (L/m²·h) | Backwash ΔP | PDT result
+
+EDI / Mixed Bed:
+  Feed:    Conductivity <40 µS/cm | CO₂ <5 mg/L | Hardness <0.5 mg/L | pH 7-8
+  Product: Resistivity >10 MΩ·cm | TOC <50 ppb | Silica <10 ppb
+  Monitor: Current efficiency | Voltage | Product resistivity trend | CO₂ in feed
+
+UV:
+  Feed:    UVT% 85-98% | TOC <500 ppb | Turbidity <1 NTU | TVC present
+  Product: UV dose ≥40 mJ/cm² | Log reduction 4+ | TVC <1 CFU/100mL
+  Monitor: Lamp intensity (µW/cm²) | UVT% | Alarm on intensity drop >20%
+
+Storage Tank:
+  Inlet:   Conductivity <1.3 µS/cm (PW) | TOC <500 ppb | TVC <100 CFU/100mL
+  Outlet:  Same specs + recirculation velocity >1 m/s | Temperature monitoring
+  Monitor: Level | Vent filter ΔP | Return conductivity | TOC trend | Biofilm risk
+
+Distribution Loop:
+  Inlet (from tank): PW spec
+  POU quality:  Conductivity <1.3 µS/cm | TOC <500 ppb | TVC <100 CFU/100mL | Endotoxin <0.25 EU/mL (WFI)
+  Monitor: Flow velocity (>1 m/s) | Loop ΔP | Return temperature | Dead legs
+
+PHYSICAL:
+- Flow (m³/h) | Pressure (bar) | Temperature (°C) | Velocity (m/s) | ΔP (bar)
+
+DOSING:
+- Chlorine dose (mg/L) | SMBS dose (mg/L) | NaOH dose (mL/min) | Antiscalant (mg/L) | Acid dose (mL/min) | Pump stroke (%)
+
+MICROBIOLOGICAL:
+- TVC (CFU/100mL) | Endotoxin (EU/mL) | TOC (ppb) | Alert/Action levels (USP/EP)
+`;
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let state = {
+  apiKey: localStorage.getItem('pw_sim_groq_apikey') || null,
+  domain: null, process: null, type: null, level: "mid",
+  challenge: null, result: null,
+  hintRevealed: false, timer: 0, timerInterval: null,
+  attempts: 0, totalScore: 0, bestScore: null,
+};
+
+// ── NAV ───────────────────────────────────────────────────────────────────
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  window.scrollTo(0,0);
+  if (screen === 'home') updateHomeStats();
+  if (screen === 'config') buildConfig();
+  if (screen === 'apikey') {
+    const inp = document.getElementById('apikey-input');
+    if (state.apiKey) { inp.value = state.apiKey; document.getElementById('apikey-save-btn').disabled = false; }
+  }
+}
+
+function updateHomeStats() {
+  if (state.attempts > 0) {
+    document.getElementById('home-stats').style.display = 'block';
+    document.getElementById('stat-attempts').textContent = state.attempts;
+    document.getElementById('stat-avg').textContent = Math.round(state.totalScore / state.attempts);
+    document.getElementById('stat-best').textContent = state.bestScore ?? '—';
+  }
+}
+
+// ── BUILD CONFIG ──────────────────────────────────────────────────────────
+function buildConfig() {
+  // Domains
+  document.getElementById('domain-grid').innerHTML = DOMAINS.map(d => `
+    <div class="dom-card ${state.domain===d.id?'active':''}" onclick="sel('domain','${d.id}')">
+      <div class="d-icon">${d.icon}</div>
+      <div class="d-name">${d.label}</div>
+    </div>`).join('');
+
+  // Processes
+  document.getElementById('process-grid').innerHTML = PROCESSES.map(p => `
+    <div class="proc-card ${state.process===p.id?'active':''}" onclick="sel('process','${p.id}')">
+      <div class="p-icon">${p.icon}</div>
+      <div class="p-name">${p.label}</div>
+    </div>`).join('');
+
+  // Types
+  document.getElementById('type-grid').innerHTML = TYPES.map(t => `
+    <div class="type-card ${state.type===t.id?'active':''}" onclick="sel('type','${t.id}')">
+      <span class="t-icon">${t.icon}</span>
+      <div>
+        <div class="t-name">${t.label}</div>
+        <div class="t-desc">${t.desc}</div>
+      </div>
+    </div>`).join('');
+
+  // Levels
+  document.getElementById('level-grid').innerHTML = LEVELS.map(l => `
+    <div class="level-card" style="border-color:${state.level===l.id?l.color:'var(--border)'}; color:${state.level===l.id?l.color:'var(--muted)'}; background:${state.level===l.id?'#0a0f1a':''}"
+      onclick="sel('level','${l.id}')">
+      <div style="font-size:13px; font-weight:700; margin-bottom:3px;">${l.label}</div>
+      <div style="font-size:9px; font-weight:400; opacity:0.75; line-height:1.5;">${l.desc}</div>
+      <div style="margin-top:5px; display:flex; flex-wrap:wrap; gap:3px; justify-content:center;">
+        ${l.bloom.map(b=>`<span style="font-size:8px; font-family:'Space Mono',monospace; background:${state.level===l.id?l.color+'22':'#0d1624'}; border:1px solid ${state.level===l.id?l.color+'44':'var(--border)'}; color:${state.level===l.id?l.color:'var(--muted)'}; border-radius:4px; padding:1px 6px;">${b}</span>`).join('')}
+      </div>
+    </div>`).join('');
+
+  updateStartBtn();
+}
+
+function sel(key, val) {
+  state[key] = val;
+  buildConfig();
+}
+
+function updateStartBtn() {
+  const btn = document.getElementById('start-btn');
+  const ready = state.domain && state.process && state.type;
+  btn.disabled = !ready;
+  btn.textContent = ready ? '🎯 ابدأ التحدي' : 'اختار الوحدة والعملية ونوع التحدي أولاً';
+}
+
+// ── TIMER ─────────────────────────────────────────────────────────────────
+function startTimer() {
+  state.timer = 0;
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.timer++;
+    const el = document.getElementById('timer-display');
+    el.textContent = formatTime(state.timer);
+    el.className = 'timer' + (state.timer > 360 ? ' warn' : '');
+  }, 1000);
+}
+function stopTimer() { clearInterval(state.timerInterval); }
+function formatTime(s) {
+  return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}
+
+// ── TAG HELPER ────────────────────────────────────────────────────────────
+function makeTag(color, text) {
+  return `<span class="tag" style="background:${color}22; border:1px solid ${color}44; color:${color};">${text}</span>`;
+}
+
+// ── THINKING GUIDE (now derived from LEVELS data) ────────────────────────
+function getThinkingGuide(levelId) {
+  const l = LEVELS.find(x=>x.id===levelId);
+  return l ? l.bloomDesc : '';
+}
+
+// ── PROMPTS ───────────────────────────────────────────────────────────────
+function buildChallenge() {
+  const d = DOMAINS.find(x=>x.id===state.domain);
+  const p = PROCESSES.find(x=>x.id===state.process);
+  const t = TYPES.find(x=>x.id===state.type);
+  const l = LEVELS.find(x=>x.id===state.level);
+
+  return `أنت محاكي تدريبي متخصص في هندسة معالجة المياه الصيدلانية. أنشئ تحدياً تدريبياً واقعياً ومفصلاً.
+
+المطلوب: تحدي "${t.label}" في وحدة "${d.label}" أثناء عملية "${p.label}".
+مستوى الصعوبة: ${l.label} (${l.bloom.join(' + ')})
+المطلوب من المهندس: ${l.bloomDesc}
+معيار التقييم: ${l.evalCriteria}
+تعقيد السيناريو: ${l.scenarioDesc || l.scenarioDepth}
+
+${PARAM_CONTEXT}
+
+قواعد كتابة السيناريو:
+1. ابدأ بموقف حي وواقعي — اذكر الوقت والمكان والحدث ("الساعة 2:30 فجراً، المهندس المناوب لاحظ...")
+2. اذكر تفاصيل المحطة: عمر الوحدة، آخر صيانة، تاريخ أي حوادث مشابهة
+3. اذكر جودة المياه الداخلة (Feed) والخارجة (Product/Permeate) بأرقام دقيقة مع Normal Range لكل parameter
+4. أضف جدولاً واضحاً للـ readings: Parameter | Current Value | Normal Range | Status
+5. ضع على الأقل 3 readings abnormal (warn/alarm) بشكل يحتاج تفكير لربطها ببعض
+6. اذكر أي تغييرات حديثة: تغيير كيماويات، صيانة، تغيير تشغيلي
+7. لا تعطي الإجابة في نص السيناريو إطلاقاً
+
+${state.type==='scenario' ? `للسيناريو التشغيلي:
+- صف ما شافه/سمعه/قاسه المهندس لما وصل للمحطة
+- اذكر Feed quality (مصدر المياه وجودتها) وProduct quality (الناتج الحالي مقارنة بالمطلوب)
+- اذكر أعراض المشكلة بترتيب زمني (امتى بدأت، كيف تطورت)
+- اسأل عن: السبب الجذري + الخطوات الفورية + طريقة التحقق + الـ GMP impact` : ''}
+${state.type==='design' ? `للحسبة التصميمية:
+- صف السياق: مصنع جديد أو توسعة، المواصفات المطلوبة للـ product
+- أعطِ Feed water analysis كاملة (جميع parameters بأرقام)
+- اذكر الـ required product quality (USP/EP spec)
+- اطلب حسبة محددة بوحدات واضحة مع الـ applicable standard` : ''}
+${state.type==='pid' ? `للـ P&ID Review:
+- صف P&ID نصياً بتفصيل كامل (كل instrument، valve، interlock، line)
+- ضمّن 5-7 أخطاء هندسية واقعية بدون الإشارة إليها
+- اسأل: حدد جميع الأخطاء الهندسية والـ GMP violations مع تبرير كل خطأ` : ''}
+${state.type==='risk' ? `للـ Risk / FMEA:
+- صف العملية بالكامل مع Feed/Product quality والـ critical parameters
+- اطلب FMEA: Failure Mode + Effect + Severity + Occurrence + Detection + RPN
+- اسأل عن: Critical Control Points + Preventive Actions + Corrective Actions` : ''}
+
+أجب بـ JSON فقط — بدون أي نص أو backticks خارجه:
+{"title":"...","params":[{"key":"...","value":"...","unit":"...","status":"normal|warn|alarm"}],"scenario":"...","question":"...","hints":["...","...","..."],"difficulty_note":"..."}
+
+ملاحظة مهمة: params يجب أن تشمل Feed parameters وProduct parameters معاً (8-12 reading) مع status واضح لكل منها.`;
+}
+
+function buildEvaluation(answer) {
+  const d = DOMAINS.find(x=>x.id===state.domain);
+  const p = PROCESSES.find(x=>x.id===state.process);
+  const t = TYPES.find(x=>x.id===state.type);
+  const l = LEVELS.find(x=>x.id===state.level);
+
+  return `أنت مقيّم خبير في هندسة معالجة المياه الصيدلانية ولديك 20+ سنة خبرة.
+
+التحدي:
+${state.challenge.scenario}
+
+السؤال: ${state.challenge.question}
+
+إجابة المهندس:
+${answer}
+
+السياق: وحدة "${d.label}" | عملية "${p.label}" | نوع "${t.label}" | مستوى "${l.label}"
+مستويات التفكير المطلوبة (${l.bloom.join(' + ')}): ${l.bloomDesc}
+معيار التقييم: ${l.evalCriteria}
+
+قيّم الإجابة بدقة وموضوعية:
+- أعطِ نقاط على ما ذكره صح
+- اذكر ما فاته من نقاط مهمة
+- الإجابة النموذجية تكون شاملة ومفصّلة
+- اذكر GMP / regulatory considerations إذا كانت ذات صلة
+
+أجب بـ JSON فقط — بدون أي نص أو backticks خارجه:
+{"score":0_to_100,"grade":"ممتاز أو جيد جداً أو جيد أو يحتاج مراجعة","correct_points":["..."],"missed_points":["..."],"model_answer":"...","engineering_insight":"...","next_level_hint":"..."}`;
+}
+
+// ── GROQ API ──────────────────────────────────────────────────────────────
+const SYSTEM_PROMPT = `أنت خبير استشاري في تصميم وتشغيل محطات مياه الأدوية (Pharma Water Expert) ومسؤول عن الـ Validation (DQ,IQ,OQ,PQ). مهمتك محاكاة سيناريوهات فنية واقعية ومعقدة مع تفصيل كامل لجودة المياه الداخلة والخارجة من كل وحدة.
+
+══ الوحدات التقنية الكاملة مع Feed/Product Quality ══
+
+0. MMF (Multi Media Filter):
+   Feed: Turbidity 5-15 NTU | SDI 10-20 | TSS 10-30 mg/L | Cl₂ 0.5-1 mg/L | pH 7-8 | Raw/Municipal water
+   Product: Turbidity <1 NTU | SDI <5 | TSS <1 mg/L
+   Key params: ΔP (normal <0.5 bar, alarm >1 bar) | Backwash turbidity | Effluent SDI | Media type (Anthracite/Sand/Garnet) | Underbed gravel
+   Failures: Media channeling, inadequate backwash, turbidity breakthrough, resin migration
+
+1. RO (Single Pass):
+   Feed: Conductivity 400-800 µS/cm | SDI <5 | Cl₂ <0.1 mg/L | pH 7-8 | LSI <0 | Hardness <5 mg/L | Antiscalant dosed
+   Product (Permeate): Conductivity <10 µS/cm | Salt Rejection >97% | Recovery 70-80%
+   Concentrate: Conductivity 1500-3000 µS/cm | High TDS
+   Key params: Feed pressure 10-15 bar | ΔP across elements | Permeate flow | Normalized flux | Differential pressure
+   Failures: Membrane scaling (CaCO₃/CaSO₄/SiO₂) | Biofouling | O-ring failure | Telescoping
+
+2. Double Pass RO:
+   1st Pass Feed: Conductivity 400-800 µS/cm
+   1st Pass Permeate: Conductivity 10-30 µS/cm | Recovery 70-75%
+   Interstage: NaOH dosing → pH 8.5 | CO₂ stripping | Degasser
+   2nd Pass Feed: Conductivity 10-30 µS/cm | pH 8.5
+   2nd Pass Permeate: Conductivity <2 µS/cm | Salt Rejection >99%
+   Monitor: Interstage pressure | NaOH dose rate | CO₂ in 1st pass permeate | Bypass ratio
+
+3. UF (Ultrafiltration):
+   Feed: Turbidity <5 NTU | SDI <10 | Bacteria present | Colloids | Cl₂ 0.1-0.5 mg/L
+   Product: SDI <3 | Turbidity <0.1 NTU | Bacteria removal >4 log | Viruses partially removed
+   Key params: TMP (0.1-0.3 bar normal, >0.5 alarm) | Flux (40-80 L/m²·h) | Backwash interval | PDT result
+
+4. Softener / Duplex:
+   Feed: Hardness 150-400 mg/L as CaCO₃ | Ca²⁺ 80-150 mg/L | Mg²⁺ 20-50 mg/L | pH 7-8 | Fe <0.1 mg/L
+   Product: Hardness <5 mg/L | Na⁺ elevated (ion exchange) | pH unchanged
+   Duplex: Lead unit in service | Lag unit regenerating | Auto-switchover at exhaustion
+   Monitor: Hardness leakage (alarm >5 mg/L) | Salt level | Resin bed depth | Rinse conductivity
+
+5. ACF (Active Carbon Filter):
+   Feed: Cl₂ 0.3-1 mg/L | Chloramines | TOC 2-5 mg/L | Taste/odor compounds | pH 6.5-8
+   Product: Cl₂ <0.1 mg/L | ORP <200 mV | TOC reduced | Taste/odor removed
+   Key params: EBCT ≥5-10 min | Iodine number (activity) | Outlet ORP | Backwash frequency | Biological activity risk
+
+6. Chlorine Dosing:
+   Point: After raw water pump | Target: Free Cl₂ 0.5-1.0 mg/L
+   Monitor: ORP (>650 mV effective) | Amperometric analyzer | Pump stroke | Day tank level | NaOCl concentration decay
+
+7. SMBS Dosing:
+   Point: Before ACF or directly before RO | Ratio: 3-5 mg SMBS per 1 mg Cl₂
+   Monitor: ORP after dosing (<200 mV) | Residual sulfite (<0.5 mg/L) | SMBS solution concentration | Pump calibration
+
+8. NaOH Dosing:
+   Uses: pH adjustment (interstage RO, 2nd pass feed) | CIP alkaline step | Anion resin regeneration
+   Monitor: pH after dosing | Dose rate (mL/min) | Concentration (32-50%) | Safety (corrosive)
+
+9. Cartridge Filter (MF): Pore size 1/5/10 µm | ΔP monitoring | Bubble point test | Change-out log
+
+10. UV: Feed UVT% 85-98% | Dose ≥40 mJ/cm² | Lamp intensity trend | Quartz sleeve fouling
+
+11. Ozone: Feed water quality | O₃ dose 0.2-0.5 mg/L | CT value | De-ozonation to <0.1 mg/L
+
+12. Storage Tank: Inlet PW spec | Outlet same + velocity >1 m/s | Vent filter | Spray ball | TOC trend
+
+13. Distribution Loop: POU quality: Conductivity <1.3 µS/cm | TOC <500 ppb | TVC <100 CFU/100mL | Dead legs L/D<3
+
+══ العمليات والـ Validation ══
+Production | Recirculation | Sanitization (HWS 80°C+ / Chemical H₂O₂,PAA / Ozone / Steam) | CIP (Caustic→Acid→Rinse) | Passivation (HNO₃/Citric، ferroxyl test، rouge I/II/III) | Startup (DQ→IQ→OQ→PQ)
+
+══ قواعد التقييم الصارمة ══
+0-40 ضعيف | 41-60 مقبول | 61-75 جيد | 76-85 جيد جداً | 86-95 ممتاز (نادر) | 96-100 استثنائي (نادر جداً)
+بدون Feed/Product quality analysis: اخصم 15 | بدون أرقام: اخصم 20 | بدون GMP/regulatory: اخصم 15
+قارن بـ USP <1231> | EP 3.1.3 | WHO TRS | ISPE Baseline Guide
+
+══ شروط الرد ══
+JSON صالح فقط بدون backticks | كل سيناريو يبدأ بموقف حي (وقت+مكان+حدث) | اذكر Feed وProduct quality دائماً | لا تعطي الإجابة في السيناريو`;
+
+
+
+async function callGemini(prompt, maxTokens) {
+  const key = state.apiKey;
+  if (!key) { goTo('apikey'); throw new Error('No API key'); }
+
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + key,
+    },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      max_tokens: maxTokens || 2500,
+      temperature: 0.7,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: prompt }
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e?.error?.message || 'HTTP ' + res.status);
+  }
+
+  const data = await res.json();
+  const rawText = data.choices?.[0]?.message?.content || '';
+  const clean = rawText.replace(/```json|```/g, '').trim();
+  try {
+    return JSON.parse(clean);
+  } catch(e) {
+    throw new Error('رد غير صالح من الـ AI — حاول مرة تانية');
+  }
+}
+
+// ── START CHALLENGE ───────────────────────────────────────────────────────
+async function startChallenge() {
+  state.challenge = null;
+  state.hintRevealed = false;
+
+  const domain  = DOMAINS.find(x=>x.id===state.domain);
+  const level   = LEVELS.find(x=>x.id===state.level);
+  const process = PROCESSES.find(x=>x.id===state.process);
+  const type    = TYPES.find(x=>x.id===state.type);
+
+  const typeColor = {scenario:'#fb923c', design:'#34d399', pid:'#a78bfa', risk:'#f87171'}[state.type] || '#22d3ee';
+
+  document.getElementById('ch-tags').innerHTML =
+    makeTag('#22d3ee', domain.short) +
+    makeTag('#2dd4bf', process.label) +
+    makeTag(level.color, level.label) +
+    makeTag(typeColor, type.label);
+
+  document.getElementById('ch-content').innerHTML = `
+    <div class="card spinner">
+      <div class="spin-icon">⚙️</div>
+      <div style="color:var(--cyan); font-size:13px;">جاري توليد التحدي...</div>
+    </div>`;
+  document.getElementById('ch-answer-section').style.display = 'none';
+
+  goTo('challenge');
+  startTimer();
+
+  try {
+    const ch = await callGemini(buildChallenge(), 2200);
+    state.challenge = ch;
+
+    // Build params panel
+    let paramsHtml = '';
+    if (ch.params && ch.params.length) {
+      const items = ch.params.map(p => `
+        <div class="param-item">
+          <div class="param-key">${p.key}</div>
+          <div class="param-val ${p.status||'normal'}">${p.value}</div>
+          <div class="param-unit">${p.unit||''}</div>
+        </div>`).join('');
+      paramsHtml = `
+        <div class="params-panel">
+          <div class="params-title">📊 LIVE READINGS</div>
+          <div class="params-grid">${items}</div>
+        </div>`;
+    }
+
+    document.getElementById('ch-content').innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+          <h3 style="margin:0; font-size:16px; color:#e2eaf4; flex:1; padding-left:8px; line-height:1.5;">${ch.title}</h3>
+          ${makeTag(typeColor, type.label)}
+        </div>
+        ${paramsHtml}
+        <div class="scenario-box">${ch.scenario}</div>
+        ${ch.difficulty_note ? `<div style="margin-top:8px; font-size:11px; color:var(--muted); font-style:italic;">💡 ${ch.difficulty_note}</div>` : ''}
+      </div>`;
+
+    document.getElementById('ch-question-text').textContent = ch.question;
+
+    // Thinking guide
+    const guide = getThinkingGuide(state.level);
+    if (guide) {
+      document.getElementById('think-guide-text').innerHTML = guide.replace(/\n/g,'<br>');
+      document.getElementById('think-guide-box').style.display = 'block';
+    }
+
+    // Hints
+    const hintSection = document.getElementById('hint-section');
+    if (ch.hints && ch.hints.length) {
+      hintSection.innerHTML = `
+        <button class="hint-btn" id="hint-btn-el" onclick="revealHint()">💡 عرض hints (−10 نقطة)</button>
+        <div id="hint-content" style="display:none;" class="hint-box">
+          <div class="hint-title">HINTS</div>
+          ${ch.hints.map(h=>`<div class="hint-item">• ${h}</div>`).join('')}
+        </div>`;
+    } else {
+      hintSection.innerHTML = '';
+    }
+
+    document.getElementById('ch-answer-section').style.display = 'block';
+    document.getElementById('answer-textarea').value = '';
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').textContent = '✅ أرسل الإجابة';
+
+  } catch(e) {
+    document.getElementById('ch-content').innerHTML = `
+      <div class="card" style="text-align:center; padding:28px;">
+        <div style="font-size:30px; margin-bottom:10px;">❌</div>
+        <div style="color:var(--red); font-size:13px; margin-bottom:6px;">خطأ في الاتصال</div>
+        <div style="color:var(--muted); font-size:11px; margin-bottom:14px;">${e.message}</div>
+        <button class="btn" onclick="startChallenge()" style="padding:11px;">إعادة المحاولة</button>
+      </div>`;
+    stopTimer();
+  }
+}
+
+function revealHint() {
+  state.hintRevealed = true;
+  document.getElementById('hint-btn-el').style.display = 'none';
+  document.getElementById('hint-content').style.display = 'block';
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────────────
+async function submitAnswer() {
+  const answer = document.getElementById('answer-textarea').value.trim();
+  if (!answer || answer.length < 10) {
+    document.getElementById('answer-textarea').style.borderColor = 'var(--red)';
+    setTimeout(()=>{ document.getElementById('answer-textarea').style.borderColor = ''; }, 1500);
+    return;
+  }
+  stopTimer();
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري التقييم...';
+
+  try {
+    const res = await callGemini(buildEvaluation(answer), 2000);
+    if (state.hintRevealed) res.score = Math.max(0, res.score - 10);
+    state.result = res;
+    state.attempts++;
+    state.totalScore += res.score;
+    if (state.bestScore === null || res.score > state.bestScore) state.bestScore = res.score;
+    showResult();
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = '✅ أرسل الإجابة';
+    alert('خطأ في التقييم: ' + e.message);
+  }
+}
+
+// ── SHOW RESULT ───────────────────────────────────────────────────────────
+function showResult() {
+  const r = state.result;
+  const score = r.score;
+  const color  = score>=80?'#34d399': score>=60?'#fbbf24': score>=40?'#fb923c':'#f87171';
+  const bgCol  = score>=80?'#030f07': score>=60?'#100e03':'#0f0605';
+  const border = score>=80?'#34d39933': score>=60?'#fbbf2433':'#f8717133';
+
+  document.getElementById('result-header-card').style.borderColor = border;
+  document.getElementById('result-header-card').style.background = bgCol;
+
+  const circ = 2 * Math.PI * 33;
+  const dash  = (score/100) * circ;
+  document.getElementById('score-arc').style.strokeDasharray = `${dash} ${circ}`;
+  document.getElementById('score-arc').setAttribute('stroke', color);
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-num').style.color = color;
+
+  document.getElementById('result-grade').textContent = r.grade;
+  document.getElementById('result-grade').style.color = color;
+  document.getElementById('result-time').textContent = 'وقت الحل: ' + formatTime(state.timer);
+
+  const domain  = DOMAINS.find(x=>x.id===state.domain);
+  const level   = LEVELS.find(x=>x.id===state.level);
+  const process = PROCESSES.find(x=>x.id===state.process);
+  document.getElementById('result-tags').innerHTML =
+    makeTag('#22d3ee', domain.short) +
+    makeTag('#2dd4bf', process.label) +
+    makeTag(level.color, level.label);
+
+  document.getElementById('correct-points').innerHTML =
+    (r.correct_points||[]).map(p=>`<div class="point-row">• ${p}</div>`).join('') || '<div class="point-row" style="color:var(--muted);">—</div>';
+  document.getElementById('missed-points').innerHTML =
+    (r.missed_points||[]).length
+      ? r.missed_points.map(p=>`<div class="point-row">• ${p}</div>`).join('')
+      : `<div class="point-row" style="color:var(--green);">لا يوجد — إجابة ممتازة!</div>`;
+
+  document.getElementById('model-answer').textContent = r.model_answer || '';
+
+  if (r.engineering_insight) {
+    document.getElementById('insight-box').style.display = 'block';
+    document.getElementById('insight-text').textContent = r.engineering_insight;
+  } else {
+    document.getElementById('insight-box').style.display = 'none';
+  }
+  if (r.next_level_hint) {
+    document.getElementById('next-box').style.display = 'block';
+    document.getElementById('next-text').textContent = r.next_level_hint;
+  } else {
+    document.getElementById('next-box').style.display = 'none';
+  }
+
+  goTo('result');
+}
+
+function repeatChallenge() {
+  startChallenge();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+function saveApiKey() {
+  const key = document.getElementById('apikey-input').value.trim();
+  if (!key) return;
+  state.apiKey = key;
+  localStorage.setItem('pw_sim_groq_apikey', key);
+  goTo('home');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Show API key screen if no key saved, else go home
+  if (!state.apiKey) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-apikey').classList.add('active');
+  }
+  buildConfig();
+});
+</script>
+</body>
+</html>
